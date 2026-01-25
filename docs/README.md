@@ -3,7 +3,7 @@
 A simple **command-line task tracker** built in Java, based on the  
 [roadmap.sh Task Tracker challenge](https://roadmap.sh/projects/task-tracker).
 
-This project focuses on understanding **CLI programs, object modeling, and persistence**, rather than frameworks.
+This project focuses on understanding **CLI programs, object modeling, and persistence**.
 
 ---
 
@@ -15,7 +15,7 @@ This project focuses on understanding **CLI programs, object modeling, and persi
 - Update task description
 - Update task status (`not_done`, `in_progress`, `done`)
 - Delete tasks
-- Persistent storage across program runs
+- Persistent storage using a JSON file
 
 Each task contains:
 - a unique, sequential task ID
