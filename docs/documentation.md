@@ -116,6 +116,81 @@
    - these values are passed to `Task.fromFile()` which returns a Task object which is added to the arraylist, essentially loading the objects from the file back to memory so the user can access them
    - ![cycle](persistenceFileIO1.jpg)
 
-### Persistence 
+# Persistence 
 - file is read everytime the program runs
 - only the operations that `add`, `delete` or `update` the Task objects write the file
+    
+    ### Text-Based Persistence 
+  - > Main.java
+    - ```java
+          // writeTasks
+      static void writeTasks(ArrayList<Task> tasklist){
+          try(BufferedWriter taskWriter = new BufferedWriter(new FileWriter("taskFile.txt"))) {
+              for (Task task : tasklist){
+                  taskWriter.write(
+                          task.getTask_id() + "|" +
+                          task.task_description + "|" +
+                          task.task_status + "|" +
+                          task.task_dateAndTime + "|" +
+                          task.task_updatedAt + "|"
+                  );
+                  taskWriter.newLine();
+              }
+              // taskWriter.close(); TODO : redundant why?
+              // REASON : cus we are using reader and writer with try-with-resources which closes it automatically when the block ends
+          } catch (IOException E) {
+              System.out.println("error writing to taskFile");
+          }
+      }
+      // readTasks
+      static ArrayList<Task> readTasks(){
+          ArrayList<Task> tasklist = new ArrayList<>();
+
+          try (BufferedReader taskReader = new BufferedReader(new FileReader("taskFile.txt"))){
+              String line;
+              while ((line = taskReader.readLine()) != null){
+                  // readline starts from the next line in each iteration
+                  String[] taskFields = line.split("\\|");
+                  int id = Integer.parseInt(taskFields[0]);
+                  String description = taskFields[1];
+                  Status status = Status.valueOf(taskFields[2]);
+                  LocalDateTime createdAt = LocalDateTime.parse(taskFields[3]);
+                  LocalDateTime updatedAt =
+                          taskFields[4].equals("null") ? null : LocalDateTime.parse(taskFields[4]);
+
+                  Task task = Task.fromFile(id, description, status, createdAt, updatedAt);
+                  tasklist.add(task);
+              }
+
+          } catch (FileNotFoundException E){
+
+          } catch (IOException E) {
+              System.out.println("error reading taskFile");
+          }
+          return tasklist;
+      }
+      ```
+  - > Task.java
+    - ```java
+        // create object from file
+      static Task fromFile(
+      int id,
+      String description,
+      Status status,
+      LocalDateTime createdAt,
+      LocalDateTime updatedAt
+      ){
+      Task task = new Task(description);
+      task.id_copy = id;
+      task.task_status = status;
+      task.task_dateAndTime = createdAt;
+      task.task_updatedAt = updatedAt;
+
+        if (id > task_id){
+            task_id = id;
+        }
+
+        return task;
+      }        
+      ```
+    

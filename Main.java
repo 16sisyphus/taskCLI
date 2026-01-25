@@ -1,6 +1,11 @@
 package com.taskCLI;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+
 import java.io.*;
+import java.lang.reflect.Type;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 
@@ -109,19 +114,12 @@ public class Main {
 
     // writeTasks
     static void writeTasks(ArrayList<Task> tasklist){
-        try(BufferedWriter taskWriter = new BufferedWriter(new FileWriter("taskFile.txt"))) {
-            for (Task task : tasklist){
-                taskWriter.write(
-                        task.getTask_id() + "|" +
-                        task.task_description + "|" +
-                        task.task_status + "|" +
-                        task.task_dateAndTime + "|" +
-                        task.task_updatedAt + "|"
-                );
-                taskWriter.newLine();
-            }
-            // taskWriter.close(); TODO : redundant why?
-            // REASON : cus we are using reader and writer with try-with-resources which closes it automatically when the block ends
+        Gson gson = new GsonBuilder()
+                .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
+                .setPrettyPrinting()
+                .create();
+        try (Writer taskWriter = new FileWriter("taskFile.json")){
+            gson.toJson(tasklist, taskWriter);
         } catch (IOException E) {
             System.out.println("error writing to taskFile");
         }
@@ -129,23 +127,22 @@ public class Main {
     // readTasks
     static ArrayList<Task> readTasks(){
         ArrayList<Task> tasklist = new ArrayList<>();
+        Gson gson = new Gson();
+        try (Reader taskReader = new FileReader("taskFile.json")){
+            Type taskListType = new TypeToken<ArrayList<Task>>(){}.getType();
+            // TODO : LOADED LINE, LEARN ABOUT IT
+            tasklist = gson.fromJson(taskReader, taskListType);
 
-        try (BufferedReader taskReader = new BufferedReader(new FileReader("taskFile.txt"))){
-            String line;
-            while ((line = taskReader.readLine()) != null){
-                // readline starts from the next line in each iteration
-                String[] taskFields = line.split("\\|");
-                int id = Integer.parseInt(taskFields[0]);
-                String description = taskFields[1];
-                Status status = Status.valueOf(taskFields[2]);
-                LocalDateTime createdAt = LocalDateTime.parse(taskFields[3]);
-                LocalDateTime updatedAt =
-                        taskFields[4].equals("null") ? null : LocalDateTime.parse(taskFields[4]);
-
-                Task task = Task.fromFile(id, description, status, createdAt, updatedAt);
-                tasklist.add(task);
+            if (tasklist == null){
+                tasklist = new ArrayList<>();
             }
 
+            //sync task_ID with ID_copy
+            for (Task task : tasklist){
+                if (task.getTask_id() != Task.getStaticTask_id()){
+                    Task.setStaticTask_id(task.getTask_id());
+                }
+            }
         } catch (FileNotFoundException E){
 
         } catch (IOException E) {

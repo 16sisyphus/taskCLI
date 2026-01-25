@@ -18,6 +18,12 @@ class Task {
     int getTask_id(){
         return this.id_copy;
     }
+    static void setStaticTask_id(int task_id){
+        Task.task_id = task_id;
+    }
+    static int getStaticTask_id(){
+        return Task.task_id;
+    }
     void task_details(){
         System.out.println("TASK ID : " + id_copy);
         System.out.println("TASK DES : " + this.task_description);
@@ -42,27 +48,6 @@ class Task {
     void mark_done(){
         this.task_status = Status.Done;
         this.task_updatedAt = LocalDateTime.now();
-    }
-
-    // create object from file
-    static Task fromFile(
-            int id,
-            String description,
-            Status status,
-            LocalDateTime createdAt,
-            LocalDateTime updatedAt
-    ){
-        Task task = new Task(description);
-        task.id_copy = id;
-        task.task_status = status;
-        task.task_dateAndTime = createdAt;
-        task.task_updatedAt = updatedAt;
-
-        if (id > task_id){
-            task_id = id;
-        }
-
-        return task;
     }
 
 }
