@@ -127,7 +127,11 @@ public class Main {
     // readTasks
     static ArrayList<Task> readTasks(){
         ArrayList<Task> tasklist = new ArrayList<>();
-        Gson gson = new Gson();
+//
+        Gson gson = new GsonBuilder()
+                .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeAdapter())
+                .setPrettyPrinting()
+                .create();
         try (Reader taskReader = new FileReader("taskFile.json")){
             Type taskListType = new TypeToken<ArrayList<Task>>(){}.getType();
             // TODO : LOADED LINE, LEARN ABOUT IT
